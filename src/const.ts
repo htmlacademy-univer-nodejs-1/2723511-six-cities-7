@@ -10,3 +10,10 @@ export const CITY_COORDINATES: Record<City, { latitude: number; longitude: numbe
 };
 
 export const OFFER_FIELDS_COUNT = 21;
+
+export const HOUSING_TYPES = ['apartment', 'house', 'room', 'hotel'] as const;
+export const USER_TYPES = ['обычный', 'pro'] as const;
+export const GOODS = [
+  'Breakfast', 'Air conditioning', 'Laptop friendly workspace',
+  'Baby seat', 'Washer', 'Towels', 'Fridge',
+] as const;

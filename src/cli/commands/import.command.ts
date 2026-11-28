@@ -1,23 +1,45 @@
 ﻿import { open } from 'node:fs/promises';
 import chalk from 'chalk';
 import { createOffer } from '../../helpers/offer.js';
+import { DatabaseClient, MongoDatabaseClient } from '../../shared/libs/database-client/index.js';
+import { ConsoleLogger, Logger } from '../../shared/libs/logger/index.js';
+import { DefaultOfferService, OfferModel, OfferService } from '../../shared/modules/offer/index.js';
+import { DefaultUserService, UserModel, UserService } from '../../shared/modules/user/index.js';
+import { Offer } from '../../types/offer.type.js';
 import { Command } from './command.interface.js';
 
+const PROGRESS_STEP = 1000;
+
 export class ImportCommand implements Command {
+  private readonly logger: Logger;
+  private readonly databaseClient: DatabaseClient;
+  private readonly userService: UserService;
+  private readonly offerService: OfferService;
+  private salt = '';
+
+  constructor() {
+    this.logger = new ConsoleLogger();
+    this.databaseClient = new MongoDatabaseClient(this.logger);
+    this.userService = new DefaultUserService(this.logger, UserModel);
+    this.offerService = new DefaultOfferService(OfferModel);
+  }
+
   public getName(): string {
     return '--import';
   }
 
-  public async execute(filename?: string): Promise<void> {
-    if (!filename) {
-      console.error(chalk.red('Укажите путь к файлу: --import <path>'));
+  public async execute(filename?: string, uri?: string, salt?: string): Promise<void> {
+    if (!filename || !uri || !salt) {
+      console.error(chalk.red('Использование: --import <filepath> <mongodb-uri> <salt>'));
       return;
     }
 
+    this.salt = salt;
     let lineNumber = 0;
     let count = 0;
 
     try {
+      await this.databaseClient.connect(uri);
       const file = await open(filename);
 
       for await (const line of file.readLines()) {
@@ -25,9 +47,11 @@ export class ImportCommand implements Command {
         if (line.trim() === '') {
           continue;
         }
-        const offer = createOffer(line, lineNumber);
+        await this.saveOffer(createOffer(line, lineNumber));
         count++;
-        console.info(chalk.gray(`#${count}`), offer.title, chalk.cyan(offer.city));
+        if (count % PROGRESS_STEP === 0) {
+          console.info(chalk.gray(`Импортировано: ${count}`));
+        }
       }
 
       console.info(chalk.green(`Импортировано предложений: ${count}`));
@@ -36,6 +60,14 @@ export class ImportCommand implements Command {
       if (error instanceof Error) {
         console.error(chalk.red(error.message));
       }
+    } finally {
+      await this.databaseClient.disconnect();
     }
+  }
+
+  private async saveOffer(offer: Offer): Promise<void> {
+    const { author, ...rest } = offer;
+    const user = await this.userService.findOrCreate(author, this.salt);
+    await this.offerService.create({ ...rest, authorId: user.id });
   }
 }

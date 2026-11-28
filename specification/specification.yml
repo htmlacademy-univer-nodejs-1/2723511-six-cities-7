@@ -1,0 +1,302 @@
+﻿openapi: 3.0.3
+info:
+  title: API сервер для проекта «Шесть городов»
+  version: 1.0.0
+  description: 'Сервис для путешественников, не желающих переплачивать за аренду жилья. Токен, полученный при входе, передаётся в заголовке Authorization в формате Bearer <токен>.'
+
+servers:
+  - url: http://localhost:4000
+
+tags:
+  - { name: offers, description: Предложения по аренде }
+  - { name: comments, description: Комментарии }
+  - { name: favorites, description: Избранное }
+  - { name: users, description: Пользователи }
+
+paths:
+  /users/register:
+    post:
+      tags: [users]
+      summary: Регистрация пользователя (только для анонимных клиентов)
+      operationId: registerUser
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateUser' } } } }
+      responses:
+        '201': { description: Пользователь создан, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /users/login:
+    post:
+      tags: [users]
+      summary: Вход в закрытую часть приложения
+      operationId: loginUser
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/Login' } } } }
+      responses:
+        '200': { description: Возвращает токен, content: { application/json: { schema: { $ref: '#/components/schemas/Token' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    get:
+      tags: [users]
+      summary: Проверка состояния пользователя
+      operationId: checkUser
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Клиент авторизован, content: { application/json: { schema: { $ref: '#/components/schemas/User' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /users/avatar:
+    post:
+      tags: [users]
+      summary: Загрузка аватара (jpg или png)
+      operationId: uploadAvatar
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [avatar], properties: { avatar: { type: string, format: binary } } }
+      responses:
+        '201': { description: Аватар загружен }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /offers:
+    get:
+      tags: [offers]
+      summary: Список предложений (сначала новые)
+      operationId: getOffers
+      parameters: [{ $ref: '#/components/parameters/Limit' }]
+      responses:
+        '200': { description: Список предложений, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/OfferListItem' } } } } }
+    post:
+      tags: [offers]
+      summary: Создание предложения
+      operationId: createOffer
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateOffer' } } } }
+      responses:
+        '201': { description: Предложение создано, content: { application/json: { schema: { $ref: '#/components/schemas/Offer' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /offers/{offerId}:
+    parameters: [{ $ref: '#/components/parameters/OfferId' }]
+    get:
+      tags: [offers]
+      summary: Детальная информация о предложении
+      operationId: getOffer
+      responses:
+        '200': { description: Предложение, content: { application/json: { schema: { $ref: '#/components/schemas/Offer' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [offers]
+      summary: Редактирование своего предложения (передаются только изменяемые поля)
+      operationId: updateOffer
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/OfferBase' } } } }
+      responses:
+        '200': { description: Обновлённое предложение, content: { application/json: { schema: { $ref: '#/components/schemas/Offer' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [offers]
+      summary: Удаление своего предложения (комментарии удаляются вместе с ним)
+      operationId: deleteOffer
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Предложение удалено }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /offers/premium/{city}:
+    get:
+      tags: [offers]
+      summary: Премиальные предложения города (не больше 3, сначала новые)
+      operationId: getPremiumOffers
+      parameters: [{ $ref: '#/components/parameters/City' }]
+      responses:
+        '200': { description: Список премиальных предложений, content: { application/json: { schema: { type: array, maxItems: 3, items: { $ref: '#/components/schemas/OfferListItem' } } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+
+  /offers/{offerId}/comments:
+    parameters: [{ $ref: '#/components/parameters/OfferId' }]
+    get:
+      tags: [comments]
+      summary: Последние комментарии к предложению (не больше 50, сначала новые)
+      operationId: getComments
+      responses:
+        '200': { description: Список комментариев, content: { application/json: { schema: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/Comment' } } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+    post:
+      tags: [comments]
+      summary: Добавление комментария
+      operationId: createComment
+      security: [{ bearerAuth: [] }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/CreateComment' } } } }
+      responses:
+        '201': { description: Комментарий добавлен, content: { application/json: { schema: { $ref: '#/components/schemas/Comment' } } } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /favorites:
+    get:
+      tags: [favorites]
+      summary: Список избранных предложений
+      operationId: getFavorites
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Избранные предложения, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/OfferListItem' } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /favorites/{offerId}:
+    parameters: [{ $ref: '#/components/parameters/OfferId' }]
+    post:
+      tags: [favorites]
+      summary: Добавление предложения в избранное
+      operationId: addToFavorites
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200': { description: Предложение добавлено в избранное, content: { application/json: { schema: { $ref: '#/components/schemas/OfferListItem' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [favorites]
+      summary: Удаление предложения из избранного
+      operationId: removeFromFavorites
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Предложение удалено из избранного }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+
+  parameters:
+    OfferId: { name: offerId, in: path, required: true, schema: { type: string } }
+    City: { name: city, in: path, required: true, schema: { $ref: '#/components/schemas/City' } }
+    Limit: { name: limit, in: query, description: 'Максимум предложений (по умолчанию 60)', schema: { type: integer, minimum: 1, default: 60 } }
+
+  responses:
+    BadRequest: { description: Данные не прошли валидацию, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Unauthorized: { description: Клиент не авторизован, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Forbidden: { description: Нет прав на действие (например чужое предложение), content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    NotFound: { description: Ресурс не найден, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    Conflict: { description: Пользователь с таким email уже существует, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+
+  schemas:
+    City: { type: string, enum: [Paris, Cologne, Brussels, Amsterdam, Hamburg, Dusseldorf] }
+    HousingType: { type: string, enum: [apartment, house, room, hotel] }
+    Good: { type: string, enum: [Breakfast, Air conditioning, Laptop friendly workspace, Baby seat, Washer, Towels, Fridge] }
+    UserType: { type: string, enum: [обычный, pro] }
+    Location:
+      type: object
+      required: [latitude, longitude]
+      properties:
+        latitude: { type: number, format: double }
+        longitude: { type: number, format: double }
+
+    CreateUser:
+      type: object
+      required: [name, email, password, type]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 15 }
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6, maxLength: 12 }
+        type: { $ref: '#/components/schemas/UserType' }
+    Login:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6, maxLength: 12 }
+    Token:
+      type: object
+      required: [token]
+      properties:
+        token: { type: string }
+    User:
+      type: object
+      required: [id, name, email, avatarPath, type]
+      properties:
+        id: { type: string }
+        name: { type: string, minLength: 1, maxLength: 15 }
+        email: { type: string, format: email }
+        avatarPath: { type: string }
+        type: { $ref: '#/components/schemas/UserType' }
+
+    OfferBase:
+      type: object
+      properties:
+        title: { type: string, minLength: 10, maxLength: 100 }
+        description: { type: string, minLength: 20, maxLength: 1024 }
+        publishDate: { type: string, format: date-time }
+        city: { $ref: '#/components/schemas/City' }
+        previewImage: { type: string }
+        images: { type: array, minItems: 6, maxItems: 6, items: { type: string } }
+        isPremium: { type: boolean }
+        rating: { type: number, minimum: 1, maximum: 5, multipleOf: 0.1 }
+        type: { $ref: '#/components/schemas/HousingType' }
+        rooms: { type: integer, minimum: 1, maximum: 8 }
+        guests: { type: integer, minimum: 1, maximum: 10 }
+        price: { type: integer, minimum: 100, maximum: 100000 }
+        goods: { type: array, minItems: 1, uniqueItems: true, items: { $ref: '#/components/schemas/Good' } }
+        location: { $ref: '#/components/schemas/Location' }
+    CreateOffer:
+      description: Автор определяется по токену, количество комментариев считается автоматически.
+      allOf:
+        - $ref: '#/components/schemas/OfferBase'
+        - required: [title, description, publishDate, city, previewImage, images, isPremium, rating, type, rooms, guests, price, goods, location]
+    Offer:
+      allOf:
+        - $ref: '#/components/schemas/OfferBase'
+        - type: object
+          required: [id, title, description, publishDate, city, previewImage, images, isPremium, isFavorite, rating, type, rooms, guests, price, goods, author, commentsCount, location]
+          properties:
+            id: { type: string }
+            isFavorite: { type: boolean }
+            author: { $ref: '#/components/schemas/User' }
+            commentsCount: { type: integer, minimum: 0 }
+    OfferListItem:
+      type: object
+      required: [id, price, title, type, isFavorite, publishDate, city, previewImage, isPremium, rating, commentsCount]
+      properties:
+        id: { type: string }
+        price: { type: integer }
+        title: { type: string }
+        type: { $ref: '#/components/schemas/HousingType' }
+        isFavorite: { type: boolean }
+        publishDate: { type: string, format: date-time }
+        city: { $ref: '#/components/schemas/City' }
+        previewImage: { type: string }
+        isPremium: { type: boolean }
+        rating: { type: number }
+        commentsCount: { type: integer }
+
+    CreateComment:
+      type: object
+      required: [text, rating]
+      properties:
+        text: { type: string, minLength: 5, maxLength: 1024 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+    Comment:
+      type: object
+      required: [id, text, publishDate, rating, author]
+      properties:
+        id: { type: string }
+        text: { type: string, minLength: 5, maxLength: 1024 }
+        publishDate: { type: string, format: date-time }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        author: { $ref: '#/components/schemas/User' }
+
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+        details: { type: array, items: { type: object } }

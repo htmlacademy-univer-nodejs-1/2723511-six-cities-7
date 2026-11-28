@@ -4,6 +4,7 @@ import { GenerateCommand } from './cli/commands/generate.command.js';
 import { HelpCommand } from './cli/commands/help.command.js';
 import { ImportCommand } from './cli/commands/import.command.js';
 import { VersionCommand } from './cli/commands/version.command.js';
+import 'reflect-metadata';
 
 async function bootstrap() {
   const app = new CLIApplication();
