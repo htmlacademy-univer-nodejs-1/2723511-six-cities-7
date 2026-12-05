@@ -16,8 +16,8 @@ ${chalk.bold('Программа для подготовки данных для
 
  ${chalk.green('--version')}:             # выводит номер версии
  ${chalk.green('--help')}:                # печатает этот текст
- ${chalk.green('--import <path>')}:       # импортирует данные из TSV
  ${chalk.green('--generate <n> <path> <url>')}:  # генерирует произвольное количество тестовых данных
+ ${chalk.green('--import <path> <mongodb-uri> <salt>')}:  # импортирует данные из TSV в MongoDB
 `);
   }
 }
