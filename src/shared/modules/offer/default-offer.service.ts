@@ -1,4 +1,4 @@
-﻿import { inject, injectable } from 'inversify';
+import { inject, injectable } from 'inversify';
 import { Model } from 'mongoose';
 import { DEFAULT_OFFER_LIMIT, PREMIUM_OFFER_LIMIT } from '../../../const.js';
 import { City } from '../../../types/offer.type.js';
@@ -17,7 +17,8 @@ export class DefaultOfferService implements OfferService {
   ) {}
 
   public async create(dto: CreateOfferDto): Promise<OfferDocument> {
-    return this.offerModel.create(dto);
+    const offer = await this.offerModel.create(dto);
+    return offer.populate('authorId');
   }
 
   public async findById(id: string): Promise<OfferDocument | null> {
@@ -39,6 +40,10 @@ export class DefaultOfferService implements OfferService {
 
   public async exists(id: string): Promise<boolean> {
     return (await this.offerModel.exists({ _id: id })) !== null;
+  }
+
+  public async isAuthor(offerId: string, userId: string): Promise<boolean> {
+    return (await this.offerModel.exists({ _id: offerId, authorId: userId })) !== null;
   }
 
   public async findPremiumByCity(city: City): Promise<OfferDocument[]> {

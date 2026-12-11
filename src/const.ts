@@ -1,4 +1,4 @@
-﻿import { City } from './types/offer.type.js';
+import { City } from './types/offer.type.js';
 
 export const CITY_COORDINATES: Record<City, { latitude: number; longitude: number }> = {
   Paris: { latitude: 48.85661, longitude: 2.351499 },
@@ -10,9 +10,6 @@ export const CITY_COORDINATES: Record<City, { latitude: number; longitude: numbe
 };
 
 export const OFFER_FIELDS_COUNT = 21;
-export const DEFAULT_OFFER_LIMIT = 60;
-export const PREMIUM_OFFER_LIMIT = 3;
-export const DEFAULT_COMMENT_LIMIT = 50;
 
 export const HOUSING_TYPES = ['apartment', 'house', 'room', 'hotel'] as const;
 export const USER_TYPES = ['обычный', 'pro'] as const;
@@ -20,3 +17,8 @@ export const GOODS = [
   'Breakfast', 'Air conditioning', 'Laptop friendly workspace',
   'Baby seat', 'Washer', 'Towels', 'Fridge',
 ] as const;
+
+export const DEFAULT_OFFER_LIMIT = 60;
+export const PREMIUM_OFFER_LIMIT = 3;
+export const DEFAULT_COMMENT_LIMIT = 50;
+export const DEFAULT_AVATAR_PATH = '/static/avatars/default.png';
