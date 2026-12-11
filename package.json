@@ -46,6 +46,7 @@
     "dotenv": "^18.0.9",
     "got": "^16.1.0",
     "inversify": "^6.2.2",
+    "mongoose": "^9.12.1",
     "pino": "^10.4.0",
     "reflect-metadata": "^0.2.2"
   }
