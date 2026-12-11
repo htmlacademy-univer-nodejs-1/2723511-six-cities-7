@@ -9,7 +9,7 @@ import {
   AppExceptionFilter, Controller, ExceptionFilter, HttpExceptionFilter,
 } from './shared/libs/rest/index.js';
 import {
-  CommentEntity, CommentModel, CommentService, DefaultCommentService,
+  CommentEntity, CommentModel, CommentService, DefaultCommentService, CommentController,
 } from './shared/modules/comment/index.js';
 import { FavoriteController } from './shared/modules/favorite/index.js';
 import {
@@ -36,6 +36,7 @@ async function bootstrap() {
     container.bind<Controller>(Component.UserController).to(UserController).inSingletonScope();
     container.bind<Controller>(Component.OfferController).to(OfferController).inSingletonScope();
     container.bind<Controller>(Component.FavoriteController).to(FavoriteController).inSingletonScope();
+    container.bind<Controller>(Component.CommentController).to(CommentController).inSingletonScope();
     container.bind<ExceptionFilter>(Component.ExceptionFilter).to(AppExceptionFilter).inSingletonScope();
     container.bind<ExceptionFilter>(Component.HttpExceptionFilter).to(HttpExceptionFilter).inSingletonScope();
 

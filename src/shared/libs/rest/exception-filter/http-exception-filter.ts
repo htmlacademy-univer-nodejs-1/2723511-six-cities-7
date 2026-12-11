@@ -13,7 +13,7 @@ export class HttpExceptionFilter implements ExceptionFilter {
     this.logger.info('Register HttpExceptionFilter');
   }
 
-  public catch(error: Error, req: Request, res: Response, next: NextFunction): void {
+  public catch(error: HttpError, _req: Request, res: Response, next: NextFunction): void {
     const statusCode = this.getStatusCode(error);
     if (statusCode === undefined) {
       return next(error);
