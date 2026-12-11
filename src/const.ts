@@ -10,6 +10,9 @@ export const CITY_COORDINATES: Record<City, { latitude: number; longitude: numbe
 };
 
 export const OFFER_FIELDS_COUNT = 21;
+export const DEFAULT_OFFER_LIMIT = 60;
+export const PREMIUM_OFFER_LIMIT = 3;
+export const DEFAULT_COMMENT_LIMIT = 50;
 
 export const HOUSING_TYPES = ['apartment', 'house', 'room', 'hotel'] as const;
 export const USER_TYPES = ['обычный', 'pro'] as const;

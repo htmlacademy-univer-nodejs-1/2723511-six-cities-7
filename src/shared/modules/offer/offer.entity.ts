@@ -10,7 +10,6 @@ export interface OfferEntity {
   previewImage: string;
   images: string[];
   isPremium: boolean;
-  isFavorite: boolean;
   rating: number;
   type: HousingType;
   rooms: number;
@@ -34,8 +33,7 @@ const offerSchema = new Schema<OfferEntity>(
     previewImage: { type: String, required: true },
     images: { type: [String], required: true },
     isPremium: { type: Boolean, required: true },
-    isFavorite: { type: Boolean, required: true },
-    rating: { type: Number, required: true },
+    rating: { type: Number, default: 0 },
     type: { type: String, enum: [...HOUSING_TYPES], required: true },
     rooms: { type: Number, required: true },
     guests: { type: Number, required: true },

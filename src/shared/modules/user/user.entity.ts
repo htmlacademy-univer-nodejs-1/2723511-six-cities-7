@@ -1,6 +1,7 @@
-﻿import { model, Schema } from 'mongoose';
+﻿import { model, Schema, Types } from 'mongoose';
 import { USER_TYPES } from '../../../const.js';
 import { UserType } from '../../../types/offer.type.js';
+
 
 export interface UserEntity {
   name: string;
@@ -10,6 +11,7 @@ export interface UserEntity {
   type: UserType;
   createdAt: Date;
   updatedAt: Date;
+  favoriteOffers: Types.ObjectId[];
 }
 
 const userSchema = new Schema<UserEntity>(
@@ -19,6 +21,7 @@ const userSchema = new Schema<UserEntity>(
     avatarPath: { type: String },
     passwordHash: { type: String, required: true },
     type: { type: String, enum: [...USER_TYPES], required: true },
+    favoriteOffers: { type: [Schema.Types.ObjectId], ref: 'Offer', default: [] },
   },
   { timestamps: true, collection: 'users' },
 );

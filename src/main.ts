@@ -9,9 +9,13 @@ import {
   DefaultOfferService, OfferEntity, OfferModel, OfferService,
 } from './shared/modules/offer/index.js';
 import {
+  CommentEntity, CommentModel, CommentService, DefaultCommentService,
+} from './shared/modules/comment/index.js';
+import {
   DefaultUserService, UserEntity, UserModel, UserService,
 } from './shared/modules/user/index.js';
 import { Component } from './shared/types/index.js';
+
 
 async function bootstrap() {
   try {
@@ -24,6 +28,8 @@ async function bootstrap() {
     container.bind<Model<UserEntity>>(Component.UserModel).toConstantValue(UserModel);
     container.bind<OfferService>(Component.OfferService).to(DefaultOfferService).inSingletonScope();
     container.bind<Model<OfferEntity>>(Component.OfferModel).toConstantValue(OfferModel);
+    container.bind<CommentService>(Component.CommentService).to(DefaultCommentService).inSingletonScope();
+    container.bind<Model<CommentEntity>>(Component.CommentModel).toConstantValue(CommentModel);
 
     const application = container.get<RestApplication>(Component.RestApplication);
     await application.init();

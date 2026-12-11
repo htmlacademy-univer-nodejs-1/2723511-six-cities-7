@@ -6,6 +6,7 @@ import { ConsoleLogger, Logger } from '../../shared/libs/logger/index.js';
 import { DefaultOfferService, OfferModel, OfferService } from '../../shared/modules/offer/index.js';
 import { DefaultUserService, UserModel, UserService } from '../../shared/modules/user/index.js';
 import { Offer } from '../../types/offer.type.js';
+import { CommentModel } from '../../shared/modules/comment/index.js';
 import { Command } from './command.interface.js';
 
 const PROGRESS_STEP = 1000;
@@ -21,7 +22,7 @@ export class ImportCommand implements Command {
     this.logger = new ConsoleLogger();
     this.databaseClient = new MongoDatabaseClient(this.logger);
     this.userService = new DefaultUserService(this.logger, UserModel);
-    this.offerService = new DefaultOfferService(OfferModel);
+    this.offerService = new DefaultOfferService(OfferModel, CommentModel);
   }
 
   public getName(): string {
@@ -66,8 +67,23 @@ export class ImportCommand implements Command {
   }
 
   private async saveOffer(offer: Offer): Promise<void> {
-    const { author, ...rest } = offer;
-    const user = await this.userService.findOrCreate(author, this.salt);
-    await this.offerService.create({ ...rest, authorId: user.id });
+    const user = await this.userService.findOrCreate(offer.author, this.salt);
+    await this.offerService.create({
+      title: offer.title,
+      description: offer.description,
+      publishDate: offer.publishDate,
+      city: offer.city,
+      previewImage: offer.previewImage,
+      images: offer.images,
+      isPremium: offer.isPremium,
+      type: offer.type,
+      rooms: offer.rooms,
+      guests: offer.guests,
+      price: offer.price,
+      goods: offer.goods,
+      authorId: user.id,
+      latitude: offer.latitude,
+      longitude: offer.longitude,
+    });
   }
 }

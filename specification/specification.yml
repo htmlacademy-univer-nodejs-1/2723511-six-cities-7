@@ -240,7 +240,6 @@ components:
         previewImage: { type: string }
         images: { type: array, minItems: 6, maxItems: 6, items: { type: string } }
         isPremium: { type: boolean }
-        rating: { type: number, minimum: 1, maximum: 5, multipleOf: 0.1 }
         type: { $ref: '#/components/schemas/HousingType' }
         rooms: { type: integer, minimum: 1, maximum: 8 }
         guests: { type: integer, minimum: 1, maximum: 10 }
@@ -251,7 +250,7 @@ components:
       description: Автор определяется по токену, количество комментариев считается автоматически.
       allOf:
         - $ref: '#/components/schemas/OfferBase'
-        - required: [title, description, publishDate, city, previewImage, images, isPremium, rating, type, rooms, guests, price, goods, location]
+        - required: [title, description, publishDate, city, previewImage, images, isPremium, type, rooms, guests, price, goods, location]
     Offer:
       allOf:
         - $ref: '#/components/schemas/OfferBase'
@@ -262,6 +261,7 @@ components:
             isFavorite: { type: boolean }
             author: { $ref: '#/components/schemas/User' }
             commentsCount: { type: integer, minimum: 0 }
+            rating: { type: number, minimum: 0, maximum: 5 }
     OfferListItem:
       type: object
       required: [id, price, title, type, isFavorite, publishDate, city, previewImage, isPremium, rating, commentsCount]
