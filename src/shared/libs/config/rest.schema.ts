@@ -11,11 +11,18 @@ export type RestSchema = {
   DB_NAME: string;
   DB_USER: string;
   DB_PASSWORD: string;
+  UPLOAD_DIRECTORY: string;
 };
 
 // Схема создаётся функцией, чтобы convict прочитал переменные окружения
 // уже после того, как dotenv загрузит .env
 export const createRestConfig = () => convict<RestSchema>({
+  UPLOAD_DIRECTORY: {
+    doc: 'Директория для файлов, загружаемых пользователями',
+    format: String,
+    env: 'UPLOAD_DIRECTORY',
+    default: null,
+  },
   PORT: {
     doc: 'Порт, на котором приложение ожидает подключений',
     format: 'port',
@@ -60,4 +67,4 @@ export const createRestConfig = () => convict<RestSchema>({
   },
 });
 
-export const REQUIRED_ENV_VARIABLES = ['PORT', 'SALT', 'DB_HOST', 'DB_PORT', 'DB_NAME'] as const;
+export const REQUIRED_ENV_VARIABLES = ['PORT', 'SALT', 'DB_HOST', 'DB_PORT', 'DB_NAME', 'UPLOAD_DIRECTORY'] as const;

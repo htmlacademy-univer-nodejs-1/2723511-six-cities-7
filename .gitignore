@@ -11,3 +11,5 @@
 coverage
 *.log
 mocks/test-data.tsv
+
+/upload/

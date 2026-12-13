@@ -1,0 +1,11 @@
+﻿### Загрузка аватара (подставьте id существующего пользователя и путь к своей картинке)
+POST http://localhost:4000/users/avatar
+X-User-Id: 000000000000000000000000
+Content-Type: multipart/form-data; boundary=----Boundary
+
+------Boundary
+Content-Disposition: form-data; name="avatar"; filename="avatar.png"
+Content-Type: image/png
+
+< ./avatar.png
+------Boundary--
