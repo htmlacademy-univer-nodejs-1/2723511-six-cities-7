@@ -5,7 +5,7 @@ import { toCreateOfferDto, toUpdateOfferDto } from '../../../helpers/offer-reque
 import { toOfferDetails, toOfferListItem } from '../../../helpers/offer-response.js';
 import { City } from '../../../types/offer.type.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpError, HttpMethod } from '../../libs/rest/index.js';
+import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware, ValidateDtoMiddleware } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 import { UserService } from '../user/user.service.interface.js';
 import { CreateOfferRequestDto, UpdateOfferRequestDto } from './dto/offer-request.dto.js';
@@ -21,11 +21,12 @@ export class OfferController extends BaseController {
     super(logger);
 
     this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
-    this.addRoute({ path: '/', method: HttpMethod.Post, handler: this.create });
+    const validateId = new ValidateObjectIdMiddleware('offerId');
+    this.addRoute({ path: '/', method: HttpMethod.Post, handler: this.create, middleware: [new ValidateDtoMiddleware(CreateOfferRequestDto)] });
     this.addRoute({ path: '/premium/:city', method: HttpMethod.Get, handler: this.premium });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Get, handler: this.show });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Patch, handler: this.update });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.delete });
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Get, handler: this.show, middleware: [validateId] });
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Patch, handler: this.update, middleware: [validateId, new ValidateDtoMiddleware(UpdateOfferRequestDto)] });
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.delete, middleware: [validateId] });
   }
 
   public async index(req: Request, res: Response): Promise<void> {

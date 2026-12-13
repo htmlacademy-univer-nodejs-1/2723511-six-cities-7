@@ -3,7 +3,7 @@ import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { toOfferListItem } from '../../../helpers/offer-response.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpError, HttpMethod } from '../../libs/rest/index.js';
+import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 import { OfferService } from '../offer/offer.service.interface.js';
 import { UserService } from '../user/user.service.interface.js';
@@ -18,8 +18,9 @@ export class FavoriteController extends BaseController {
     super(logger);
 
     this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Post, handler: this.add });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.remove });
+    const validateId = new ValidateObjectIdMiddleware('offerId');
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Post, handler: this.add, middleware: [validateId] });
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.remove, middleware: [validateId] });
   }
 
   public async index(req: Request, res: Response): Promise<void> {

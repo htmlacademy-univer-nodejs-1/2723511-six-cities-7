@@ -19,6 +19,7 @@ export class RestApplication {
     @inject(Component.UserController) private readonly userController: Controller,
     @inject(Component.OfferController) private readonly offerController: Controller,
     @inject(Component.FavoriteController) private readonly favoriteController: Controller,
+    @inject(Component.CommentController) private readonly commentController: Controller,
     @inject(Component.HttpExceptionFilter) private readonly httpExceptionFilter: ExceptionFilter,
     @inject(Component.ExceptionFilter) private readonly appExceptionFilter: ExceptionFilter,
   ) {
@@ -55,9 +56,10 @@ export class RestApplication {
     this.server.use('/users', this.userController.router);
     this.server.use('/offers', this.offerController.router);
     this.server.use('/favorites', this.favoriteController.router);
+    this.server.use('/offers', this.commentController.router);
 
     // Любой другой маршрут: 404 в том же JSON-формате ошибки
-    this.server.use((req, res, next) => {
+    this.server.use((req, _res, next) => {
       next(new HttpError(StatusCodes.NOT_FOUND, `Route ${req.method} ${req.path} not found.`, 'RestApplication'));
     });
   }

@@ -22,7 +22,7 @@ export abstract class BaseController implements Controller {
   public addRoute(route: Route): void {
     // asyncHandler передаёт ошибки асинхронных обработчиков в Express (в фильтры исключений)
     const handler = asyncHandler(route.handler.bind(this));
-    this._router[route.method](route.path, handler);
+    this._router[route.method](route.path, ...(route.middleware ?? []).map((middleware) => middleware.execute), handler);
     this.logger.info(`Route registered: ${route.method.toUpperCase()} ${route.path}`);
   }
 
