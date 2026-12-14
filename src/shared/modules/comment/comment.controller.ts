@@ -3,7 +3,7 @@ import { inject, injectable } from 'inversify';
 import { fillDTO } from '../../../helpers/common.js';
 import { DEFAULT_COMMENT_LIMIT } from '../../../const.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpMethod, ValidateObjectIdMiddleware, ValidateDtoMiddleware, DocumentExistsMiddleware } from '../../libs/rest/index.js';
+import { BaseController, HttpMethod, ValidateObjectIdMiddleware, ValidateDtoMiddleware, DocumentExistsMiddleware, PrivateRouteMiddleware } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 import { OfferService } from '../offer/offer.service.interface.js';
 import { CommentService } from './comment.service.interface.js';
@@ -22,7 +22,7 @@ export class CommentController extends BaseController {
     const validateComment = new ValidateDtoMiddleware(CreateCommentDto);
     const offerExists = new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId');
     this.addRoute({ path: '/:offerId/comments', method: HttpMethod.Get, handler: this.index, middleware: [objectId, offerExists] });
-    this.addRoute({ path: '/:offerId/comments', method: HttpMethod.Post, handler: this.create, middleware: [objectId, validateComment, offerExists] });
+    this.addRoute({ path: '/:offerId/comments', method: HttpMethod.Post, handler: this.create, middleware: [new PrivateRouteMiddleware(), objectId, validateComment, offerExists] });
   }
 
   public async index(req: Request, res: Response): Promise<void> {

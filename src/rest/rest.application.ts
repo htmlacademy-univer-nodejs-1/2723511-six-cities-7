@@ -5,7 +5,7 @@ import { getMongoURI } from '../helpers/database.js';
 import { Config, RestSchema } from '../shared/libs/config/index.js';
 import { DatabaseClient } from '../shared/libs/database-client/index.js';
 import { Logger } from '../shared/libs/logger/index.js';
-import { Controller, ExceptionFilter, HttpError } from '../shared/libs/rest/index.js';
+import { Controller, ExceptionFilter, HttpError, ParseTokenMiddleware } from '../shared/libs/rest/index.js';
 import { Component } from '../shared/types/index.js';
 
 @injectable()
@@ -49,6 +49,7 @@ export class RestApplication {
   }
 
   private initMiddleware(): void {
+    this.server.use(new ParseTokenMiddleware(this.config.get('JWT_SECRET')).execute);
     this.server.use(express.json());
     this.server.use('/upload', express.static(this.config.get('UPLOAD_DIRECTORY')));
   }

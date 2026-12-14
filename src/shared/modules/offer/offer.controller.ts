@@ -5,7 +5,7 @@ import { toCreateOfferDto, toUpdateOfferDto } from '../../../helpers/offer-reque
 import { toOfferDetails, toOfferListItem } from '../../../helpers/offer-response.js';
 import { City } from '../../../types/offer.type.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware, ValidateDtoMiddleware, DocumentExistsMiddleware } from '../../libs/rest/index.js';
+import { BaseController, HttpError, HttpMethod, ValidateObjectIdMiddleware, ValidateDtoMiddleware, DocumentExistsMiddleware, PrivateRouteMiddleware } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 import { UserService } from '../user/user.service.interface.js';
 import { CreateOfferRequestDto, UpdateOfferRequestDto } from './dto/offer-request.dto.js';
@@ -20,14 +20,15 @@ export class OfferController extends BaseController {
   ) {
     super(logger);
 
+    const privateRoute = new PrivateRouteMiddleware();
     this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
     const validateId = new ValidateObjectIdMiddleware('offerId');
     const offerExists = new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId');
-    this.addRoute({ path: '/', method: HttpMethod.Post, handler: this.create, middleware: [new ValidateDtoMiddleware(CreateOfferRequestDto)] });
+    this.addRoute({ path: '/', method: HttpMethod.Post, handler: this.create, middleware: [privateRoute, new ValidateDtoMiddleware(CreateOfferRequestDto)] });
     this.addRoute({ path: '/premium/:city', method: HttpMethod.Get, handler: this.premium });
     this.addRoute({ path: '/:offerId', method: HttpMethod.Get, handler: this.show, middleware: [validateId, offerExists] });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Patch, handler: this.update, middleware: [validateId, new ValidateDtoMiddleware(UpdateOfferRequestDto), offerExists] });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.delete, middleware: [validateId, offerExists] });
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Patch, handler: this.update, middleware: [privateRoute, validateId, new ValidateDtoMiddleware(UpdateOfferRequestDto), offerExists] });
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.delete, middleware: [privateRoute, validateId, offerExists] });
   }
 
   public async index(req: Request, res: Response): Promise<void> {

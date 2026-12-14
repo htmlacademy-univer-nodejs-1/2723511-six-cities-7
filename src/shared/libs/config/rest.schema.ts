@@ -12,6 +12,7 @@ export type RestSchema = {
   DB_USER: string;
   DB_PASSWORD: string;
   UPLOAD_DIRECTORY: string;
+  JWT_SECRET: string;
 };
 
 // Схема создаётся функцией, чтобы convict прочитал переменные окружения
@@ -21,6 +22,12 @@ export const createRestConfig = () => convict<RestSchema>({
     doc: 'Директория для файлов, загружаемых пользователями',
     format: String,
     env: 'UPLOAD_DIRECTORY',
+    default: null,
+  },
+  JWT_SECRET: {
+    doc: 'Секрет для подписи JWT',
+    format: String,
+    env: 'JWT_SECRET',
     default: null,
   },
   PORT: {
@@ -67,4 +74,4 @@ export const createRestConfig = () => convict<RestSchema>({
   },
 });
 
-export const REQUIRED_ENV_VARIABLES = ['PORT', 'SALT', 'DB_HOST', 'DB_PORT', 'DB_NAME', 'UPLOAD_DIRECTORY'] as const;
+export const REQUIRED_ENV_VARIABLES = ['PORT', 'SALT', 'DB_HOST', 'DB_PORT', 'DB_NAME', 'UPLOAD_DIRECTORY', 'JWT_SECRET'] as const;

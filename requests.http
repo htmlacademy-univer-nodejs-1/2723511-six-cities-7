@@ -9,3 +9,17 @@ Content-Type: image/png
 
 < ./avatar.png
 ------Boundary--
+
+### Вход: в ответе придёт token
+POST http://localhost:4000/users/login
+Content-Type: application/json
+
+{ "email": "avatar2@test.ru", "password": "123456" }
+
+### Проверка состояния пользователя (вставьте полученный token)
+GET http://localhost:4000/users/login
+Authorization: Bearer ВСТАВЬТЕ_ТОКЕН
+
+### Список избранного
+GET http://localhost:4000/favorites
+Authorization: Bearer ВСТАВЬТЕ_ТОКЕН

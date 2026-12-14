@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { inject, injectable } from 'inversify';
 import { toOfferListItem } from '../../../helpers/offer-response.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpMethod, ValidateObjectIdMiddleware, DocumentExistsMiddleware } from '../../libs/rest/index.js';
+import { BaseController, HttpMethod, ValidateObjectIdMiddleware, DocumentExistsMiddleware, PrivateRouteMiddleware } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 import { OfferDocument, OfferService } from '../offer/offer.service.interface.js';
 import { UserService } from '../user/user.service.interface.js';
@@ -16,11 +16,12 @@ export class FavoriteController extends BaseController {
   ) {
     super(logger);
 
-    this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index });
+    const privateRoute = new PrivateRouteMiddleware();
+    this.addRoute({ path: '/', method: HttpMethod.Get, handler: this.index, middleware: [privateRoute] });
     const validateId = new ValidateObjectIdMiddleware('offerId');
     const offerExists = new DocumentExistsMiddleware(this.offerService, 'Offer', 'offerId');
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Post, handler: this.add, middleware: [validateId, offerExists] });
-    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.remove, middleware: [validateId, offerExists] });
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Post, handler: this.add, middleware: [privateRoute, validateId, offerExists] });
+    this.addRoute({ path: '/:offerId', method: HttpMethod.Delete, handler: this.remove, middleware: [privateRoute, validateId, offerExists] });
   }
 
   public async index(req: Request, res: Response): Promise<void> {

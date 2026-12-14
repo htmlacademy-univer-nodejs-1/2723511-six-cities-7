@@ -42,10 +42,9 @@ export abstract class BaseController implements Controller {
     res.status(StatusCodes.NO_CONTENT).end();
   }
 
-  // Временная замена авторизации: пользователь берётся из заголовка X-User-Id.
-  // Когда появятся токены, нужно изменить только эти два метода.
+  // Идентификатор пользователя из токена (см. ParseTokenMiddleware)
   protected getUserId(req: Request): string | undefined {
-    return req.header('X-User-Id') || undefined;
+    return req.userId;
   }
 
   protected requireUserId(req: Request): string {

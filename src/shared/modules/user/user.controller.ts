@@ -3,11 +3,14 @@ import { unlink } from 'node:fs/promises';
 import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
 import { fillDTO } from '../../../helpers/common.js';
+import { createSHA256 } from '../../../helpers/hash.js';
+import { createToken } from '../../../helpers/token.js';
 import { Config, RestSchema } from '../../libs/config/index.js';
 import { Logger } from '../../libs/logger/index.js';
-import { BaseController, HttpError, HttpMethod, ValidateDtoMiddleware, PrivateRouteMiddleware, UploadFileMiddleware } from '../../libs/rest/index.js';
+import { BaseController, HttpError, HttpMethod, ValidateDtoMiddleware, PrivateRouteMiddleware, UploadFileMiddleware, AnonymousRouteMiddleware } from '../../libs/rest/index.js';
 import { Component } from '../../types/index.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { LoginUserDto } from './dto/login-user.dto.js';
 import { UserRdo } from './rdo/user.rdo.js';
 import { UserService } from './user.service.interface.js';
 
@@ -20,9 +23,9 @@ export class UserController extends BaseController {
   ) {
     super(logger);
 
-    this.addRoute({ path: '/register', method: HttpMethod.Post, handler: this.create, middleware: [new ValidateDtoMiddleware(CreateUserDto)] });
-    this.addRoute({ path: '/login', method: HttpMethod.Post, handler: this.login });
-    this.addRoute({ path: '/login', method: HttpMethod.Get, handler: this.checkAuthenticate });
+    this.addRoute({ path: '/register', method: HttpMethod.Post, handler: this.create, middleware: [new AnonymousRouteMiddleware(), new ValidateDtoMiddleware(CreateUserDto)] });
+    this.addRoute({ path: '/login', method: HttpMethod.Post, handler: this.login, middleware: [new ValidateDtoMiddleware(LoginUserDto)] });
+    this.addRoute({ path: '/login', method: HttpMethod.Get, handler: this.checkAuthenticate, middleware: [new PrivateRouteMiddleware()] });
     this.addRoute({
       path: '/avatar',
       method: HttpMethod.Post,
@@ -50,20 +53,26 @@ export class UserController extends BaseController {
     this.created(res, fillDTO(UserRdo, user));
   }
 
-  public login(): void {
-    throw new HttpError(
-      StatusCodes.NOT_IMPLEMENTED,
-      'Authorization is not implemented yet.',
-      'UserController',
-    );
+  public async login(req: Request, res: Response): Promise<void> {
+    const { email, password } = req.body as LoginUserDto;
+    const user = await this.userService.findByEmail(email);
+
+    // Одно сообщение для обоих случаев, чтобы не раскрывать, какие email зарегистрированы
+    if (!user || user.passwordHash !== createSHA256(password, this.config.get('SALT'))) {
+      throw new HttpError(StatusCodes.UNAUTHORIZED, 'Wrong email or password.', 'UserController');
+    }
+
+    const token = await createToken(user.id, this.config.get('JWT_SECRET'));
+    this.ok(res, { token });
   }
 
-  public checkAuthenticate(): void {
-    throw new HttpError(
-      StatusCodes.NOT_IMPLEMENTED,
-      'Authorization is not implemented yet.',
-      'UserController',
-    );
+  public async checkAuthenticate(req: Request, res: Response): Promise<void> {
+    const user = await this.userService.findById(this.requireUserId(req));
+    if (!user) {
+      throw new HttpError(StatusCodes.UNAUTHORIZED, 'Unauthorized', 'UserController');
+    }
+
+    this.ok(res, fillDTO(UserRdo, user));
   }
 
   public async uploadAvatar(req: Request, res: Response): Promise<void> {
