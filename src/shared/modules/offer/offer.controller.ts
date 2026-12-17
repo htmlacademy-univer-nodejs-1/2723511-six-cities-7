@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
+import { CITY_COORDINATES } from '../../../const.js';
 import { toCreateOfferDto, toUpdateOfferDto } from '../../../helpers/offer-request.js';
 import { toOfferDetails, toOfferListItem } from '../../../helpers/offer-response.js';
 import { City } from '../../../types/offer.type.js';
@@ -48,7 +49,16 @@ export class OfferController extends BaseController {
   }
 
   public async premium(req: Request, res: Response): Promise<void> {
-    const offers = await this.offerService.findPremiumByCity(req.params.city as City);
+    const city = req.params.city as City;
+    if (!(city in CITY_COORDINATES)) {
+      throw new HttpError(
+        StatusCodes.BAD_REQUEST,
+        `Unknown city. Allowed: ${Object.keys(CITY_COORDINATES).join(', ')}.`,
+        'OfferController',
+      );
+    }
+
+    const offers = await this.offerService.findPremiumByCity(city);
     const favoriteIds = await this.getFavoriteIds(req);
 
     this.ok(res, offers.map((offer) => toOfferListItem(offer, favoriteIds)));

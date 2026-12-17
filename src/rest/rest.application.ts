@@ -1,3 +1,4 @@
+import cors from 'cors';
 import express, { Express } from 'express';
 import { StatusCodes } from 'http-status-codes';
 import { inject, injectable } from 'inversify';
@@ -49,6 +50,7 @@ export class RestApplication {
   }
 
   private initMiddleware(): void {
+    this.server.use(cors());
     this.server.use(new ParseTokenMiddleware(this.config.get('JWT_SECRET')).execute);
     this.server.use(express.json());
     this.server.use('/upload', express.static(this.config.get('UPLOAD_DIRECTORY')));
