@@ -13,3 +13,6 @@ coverage
 mocks/test-data.tsv
 
 /upload/
+
+.env.local
+frontend/.env.local
